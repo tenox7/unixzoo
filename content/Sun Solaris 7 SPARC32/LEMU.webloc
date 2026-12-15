@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>URL</key>
-	<string>https://files.42718.net/mirror/tenox/os/sunos/Virtual/qemu/Solaris/solaris9-qemu.tar.lz</string>
+	<string>https://files.42718.net/mirror/tenox/os/sunos/Virtual/qemu/sparc32/sol7-ss20-lemu.tar.lz</string>
 </dict>
 </plist>
