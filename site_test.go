@@ -100,8 +100,8 @@ func TestBuild(t *testing.T) {
 			t.Errorf("index.html is missing %q", s)
 		}
 	}
-	if n := strings.Count(h, "<tr"); n != 2 {
-		t.Errorf("%v rows, want 2", n)
+	if n := strings.Count(h, `<tr valign="top">`); n != 2 {
+		t.Errorf("%v card rows, want 2", n)
 	}
 	for i, r := range h {
 		if r > 127 {

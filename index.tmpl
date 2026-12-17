@@ -27,7 +27,8 @@ a:link, a:visited { color: #1a56db; }
 .top h1 { margin-top: 0; margin-bottom: 6px; color: #ff7a1a; font-family: inherit; font-size: 30px; letter-spacing: .04em; }
 .top p { margin-top: 0; margin-bottom: 0; }
 .top a:link, .top a:visited { color: #ffa45c; }
-.top form { margin-top: 16px; margin-bottom: 0; }
+.top form { margin: 0; line-height: 2; }
+@media (max-width: 640px) { .top td { display: block; text-align: left; } .top form { margin-top: 12px; } }
 .top input { padding: 6px 12px; border: 1px solid #4a4d52; border-radius: 8px; background: #26282b; color: #fff; font: inherit; }
 .top input[type=submit] { background: #ff7a1a; border-color: #ff7a1a; color: #18191b; cursor: pointer; }
 td.pad { display: none; }
@@ -52,11 +53,20 @@ td.card li a:hover { background: #1a56db; color: #fff; text-decoration: none; }
 </head>
 <body bgcolor="#E6E6E6" text="#222222" link="#0033CC" vlink="#551A8B">
 <div class="top">
+<table width="100%" border="0" cellspacing="0" cellpadding="0">
+<tr>
+<td>
 <h1>{{if .Name}}<a href="index.html">UNIX ZOO</a>: {{.Name}}{{else}}UNIX ZOO{{end}}</h1>
 {{.Header}}
+</td>
+<td align="right" nowrap>
 <form action="search.html" method="get">
-<p><input type="text" name="q" size="24" value="{{.Query}}"> <input type="submit" value="Search"> or <a href="search.html">pick a word</a>
+<input type="text" name="q" size="20" value="{{.Query}}"> <input type="submit" value="Search"><br>
+or <a href="search.html">pick a word</a>
 </form>
+</td>
+</tr>
+</table>
 </div>
 {{- with .Script}}
 {{.}}
