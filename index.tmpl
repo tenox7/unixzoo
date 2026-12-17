@@ -3,20 +3,21 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIX ZOO</title>
+<title>UNIX ZOO{{with .Name}}: {{.}}{{end}}</title>
 <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-<style type="text/css">
+<style type="text/css"><!--
 body, th, td { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 12px; }
 h1 { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 24px; color: #FF6000; }
 a:link, a:visited { text-decoration: none; }
 a:hover { text-decoration: underline; }
-</style>
+--></style>
 {{- /*
   The gallery look. Old browsers never see it and show the table with its
   html attributes instead: Netscape 4 skips style with media="all", the
-  others do not know @supports or fail the test.
+  others do not know @supports or fail the test. Mosaic knows no style at
+  all and would show it as text, the html comments hide it.
 */}}
-<style type="text/css" media="all">
+<style type="text/css" media="all"><!--
 @supports (display: contents) and (aspect-ratio: 1) {
 body { margin: 0; background: #f0f1f3; color: #1d1d1f; }
 body, th, td { font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -26,6 +27,10 @@ a:link, a:visited { color: #1a56db; }
 .top h1 { margin-top: 0; margin-bottom: 6px; color: #ff7a1a; font-family: inherit; font-size: 30px; letter-spacing: .04em; }
 .top p { margin-top: 0; margin-bottom: 0; }
 .top a:link, .top a:visited { color: #ffa45c; }
+.top form { margin-top: 16px; margin-bottom: 0; }
+.top input { padding: 6px 12px; border: 1px solid #4a4d52; border-radius: 8px; background: #26282b; color: #fff; font: inherit; }
+.top input[type=submit] { background: #ff7a1a; border-color: #ff7a1a; color: #18191b; cursor: pointer; }
+td.pad { display: none; }
 table.gallery, table.gallery tbody { display: block; }
 table.gallery { width: auto; max-width: 1200px; margin: 28px auto; padding: 0 20px; }
 table.gallery tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 45%), 1fr)); gap: 20px; }
@@ -43,17 +48,25 @@ td.card li a:hover { background: #1a56db; color: #fff; text-decoration: none; }
 .bottom { max-width: 1200px; margin: 0 auto 40px; padding: 0 20px; color: #444; }
 .bottom ul { columns: 3 240px; }
 }
-</style>
+--></style>
 </head>
 <body bgcolor="#E6E6E6" text="#222222" link="#0033CC" vlink="#551A8B">
 <div class="top">
-<h1>UNIX ZOO</h1>
+<h1>{{if .Name}}<a href="index.html">UNIX ZOO</a>: {{.Name}}{{else}}UNIX ZOO{{end}}</h1>
 {{.Header}}
+<form action="search.html" method="get">
+<p><input type="text" name="q" size="24" value="{{.Query}}"> <input type="submit" value="Search"> or <a href="search.html">pick a word</a>
+</form>
 </div>
+{{- with .Script}}
+{{.}}
+{{- end}}
+{{- if .Rows}}
 <table class="gallery" width="100%" border="0" cellspacing="12" cellpadding="8">
 {{- range .Rows}}
 <tr valign="top">
 {{- range .}}
+{{- if .Title}}
 <td class="card" width="{{$.Width}}%" bgcolor="#FFFFFF">
 {{- if .Thumb}}
 <a class="shot" href="{{.Full}}" style="--big: url({{.Big}})"><img src="{{.Thumb}}" width="{{.W}}" height="{{.H}}" alt="{{.Title}}" border="0"></a>
@@ -69,10 +82,24 @@ td.card li a:hover { background: #1a56db; color: #fff; text-decoration: none; }
 </ul>
 {{- end}}
 </td>
+{{- else}}
+<td class="pad" width="{{$.Width}}%"></td>
+{{- end}}
 {{- end}}
 </tr>
 {{- end}}
 </table>
+{{- end}}
+{{- if .Words}}
+<div class="bottom">
+{{- range .Words}}
+<p><b>{{.Name}}</b><br>
+{{- range $i, $w := .Words}}{{if $i}},{{end}}
+<a href="{{.Page}}">{{.Name}}</a> ({{len .Tiles}})
+{{- end}}
+{{- end}}
+</div>
+{{- end}}
 {{- if .Footer}}
 <div class="bottom">
 {{.Footer}}

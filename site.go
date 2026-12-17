@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	_ "embed"
+	"errors"
 	"fmt"
 	"html/template"
 	"image"
@@ -12,6 +13,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -47,7 +49,17 @@ type tile struct {
 	W, H             int    // small thumbnail size
 }
 
-// build renders the page and the screenshots, the site is a map of
+// view is a page the way index.tmpl shows it
+type view struct {
+	Name, Query    string // of a search page, empty on the main page
+	Header, Footer template.HTML
+	Rows           [][]tile
+	Width          int // of a card, in percent
+	Script         template.HTML
+	Words          []wordGroup
+}
+
+// build renders the pages and the screenshots, the site is a map of
 // file names to their contents
 func build(cards []card, header, footer template.HTML, cols, size int) (map[string][]byte, error) {
 	site := map[string][]byte{}
@@ -62,20 +74,40 @@ func build(cards []card, header, footer template.HTML, cols, size int) (map[stri
 		}
 		tiles = append(tiles, t)
 	}
-	var rows [][]tile
-	for i := 0; i < len(tiles); i += cols {
-		rows = append(rows, tiles[i:min(i+cols, len(tiles))])
-	}
-	var b bytes.Buffer
-	err := page.Execute(&b, struct {
-		Header, Footer template.HTML
-		Rows           [][]tile
-		Width          int
-	}{header, footer, rows, 100 / cols})
-	site["index.html"] = ascii(b.Bytes())
 	site["404.html"] = notFound
 	site["favicon.ico"] = favicon
+
+	render := func(file string, v view) error {
+		v.Header, v.Footer, v.Width = header, footer, 100/cols
+		var b bytes.Buffer
+		err := page.Execute(&b, v)
+		site[file] = ascii(b.Bytes())
+		return err
+	}
+	groups := searchWords(tiles)
+	err := errors.Join(
+		render("index.html", view{Rows: rows(tiles, cols)}),
+		render("search.html", view{Name: "Search", Script: searchScript(tiles, cols), Words: groups}))
+	for _, g := range groups {
+		for _, w := range g.Words {
+			err = errors.Join(err, render(w.Page, view{Name: w.Name, Query: w.Name, Rows: rows(w.Tiles, cols)}))
+		}
+	}
 	return site, err
+}
+
+// rows splits cards into table rows, the last one is filled up with empty
+// tiles so old browsers do not stretch its cards
+func rows(tiles []tile, cols int) [][]tile {
+	var out [][]tile
+	for r := range slices.Chunk(tiles, cols) {
+		r = slices.Clone(r)
+		for len(r) < cols {
+			r = append(r, tile{})
+		}
+		out = append(out, r)
+	}
+	return out
 }
 
 // save writes the site to a folder

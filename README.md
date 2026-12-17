@@ -13,11 +13,22 @@ When a pull request is merged, GitHub builds the site and publishes it.
 `unixzoo` is a Go program. It builds the site from the content folder into
 the `site` folder. GitHub Pages serves it.
 
-The page is HTML 4.01 Transitional, no JavaScript, plain ASCII.
+The pages are HTML 4.01 Transitional, plain ASCII. Only the search page has
+JavaScript, and works without it.
 
 - Modern browsers: a gallery of cards that fits the window, phones too.
 - Old browsers: a grid of white boxes made from a plain table, with small JPEG
   thumbnails. They never load the modern styles or the big thumbnails.
+
+### Search
+
+There is no server to search with. All answers are built with the site.
+
+- Each word in a title or an emulator name gets a page, eg:
+  [solaris.html](http://www.unixzoo.com/solaris.html). Any browser can open it.
+- `search.html` lists these words. The search box also goes there.
+- With JavaScript it also shows the cards for what you typed, eg:
+  `solaris sparc64`.
 
 ## Content folder
 

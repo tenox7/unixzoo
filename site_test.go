@@ -80,7 +80,7 @@ func TestBuild(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := slices.Sorted(maps.Keys(site)), []string{"404.html", "favicon.ico", "img/at-t-3b1-7300-unix.png", "img/at-t-3b1-7300-unix_m.jpg", "img/at-t-3b1-7300-unix_t.jpg", "index.html"}; !slices.Equal(got, want) {
+	if got, want := slices.Sorted(maps.Keys(site)), []string{"3b1.html", "404.html", "7300.html", "at-t.html", "coherent.html", "favicon.ico", "freebee.html", "img/at-t-3b1-7300-unix.png", "img/at-t-3b1-7300-unix_m.jpg", "img/at-t-3b1-7300-unix_t.jpg", "index.html", "nix.html", "pcem.html", "search.html", "unix.html"}; !slices.Equal(got, want) {
 		t.Errorf("site files %q, want %q", got, want)
 	}
 	h := string(site["index.html"])
