@@ -3,8 +3,8 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNIX ZOO{{with .Name}}: {{.}}{{end}}</title>
-<link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+<title>{{.Site}}{{with .Name}}: {{.}}{{end}}</title>
+<link rel="shortcut icon" href="{{.Root}}favicon.ico" type="image/x-icon">
 <style type="text/css"><!--
 body, th, td { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 12px; }
 h1 { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 24px; color: #FF6000; }
@@ -30,6 +30,9 @@ a:link, a:visited { color: #1a56db; }
 .top form { margin: 0; line-height: 2; }
 @media (max-width: 640px) { .top td { display: block; text-align: left; } .top form { margin-top: 12px; } }
 .top input { padding: 6px 12px; border: 1px solid #4a4d52; border-radius: 8px; background: #26282b; color: #fff; font: inherit; }
+.top .nav { margin-top: 10px; }
+.top .nav a:link, .top .nav a:visited { display: inline-block; padding: 3px 12px; border: 1px solid #ff7a1a; border-radius: 999px; color: #ff7a1a; }
+.top .nav a:hover { background: #ff7a1a; color: #18191b; text-decoration: none; }
 .top input[type=submit] { background: #ff7a1a; border-color: #ff7a1a; color: #18191b; cursor: pointer; }
 td.pad { display: none; }
 table.gallery, table.gallery tbody { display: block; }
@@ -56,7 +59,7 @@ td.card li a:hover { background: #1a56db; color: #fff; text-decoration: none; }
 <table width="100%" border="0" cellspacing="0" cellpadding="0">
 <tr>
 <td>
-<h1>{{if .Name}}<a href="index.html">UNIX ZOO</a>: {{.Name}}{{else}}UNIX ZOO{{end}}</h1>
+<h1>{{if .Name}}<a href="index.html">{{.Site}}</a>: {{.Name}}{{else}}{{.Site}}{{end}}</h1>
 {{.Header}}
 </td>
 <td align="right" nowrap>
@@ -64,6 +67,9 @@ td.card li a:hover { background: #1a56db; color: #fff; text-decoration: none; }
 <input type="text" name="q" size="20" value="{{.Query}}"> <input type="submit" value="Search"><br>
 or <a href="search.html">pick a word</a>
 </form>
+{{- range .Nav}}
+<p class="nav"><a href="{{.URL}}"><b>{{.Name}}</b></a></p>
+{{- end}}
 </td>
 </tr>
 </table>

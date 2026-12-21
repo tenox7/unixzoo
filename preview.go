@@ -20,8 +20,8 @@ var mimeTypes = map[string]string{
 	".ico":  "image/x-icon",
 }
 
-// previewHandler serves the site from memory, every load of the page
-// rebuilds it so edits in the content folder show up on reload
+// previewHandler serves the site from memory, every load of a main page
+// rebuilds it so edits in the content folders show up on reload
 func previewHandler() (http.Handler, error) {
 	site, err := generate()
 	if err != nil {
@@ -30,11 +30,11 @@ func previewHandler() (http.Handler, error) {
 	var mu sync.Mutex
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		n := strings.TrimPrefix(r.URL.Path, "/")
-		if n == "" {
-			n = "index.html"
+		if n == "" || strings.HasSuffix(n, "/") {
+			n += "index.html"
 		}
 		mu.Lock()
-		if n == "index.html" {
+		if path.Base(n) == "index.html" {
 			s, err := generate()
 			if err != nil {
 				mu.Unlock()

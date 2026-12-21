@@ -80,7 +80,7 @@ func TestSearchPages(t *testing.T) {
 	site, err := build([]card{
 		{Title: "Dell Unix 2.2", Shot: shot, Links: []link{{"86Box", "http://example.com/dell"}}},
 		{Title: "Sun Solaris 7", Links: []link{{"LEMU", "http://example.com/sol7"}}},
-	}, "", "", 5, 160)
+	}, frame{Site: "UNIX ZOO"}, 5, 160)
 	if err != nil {
 		t.Fatal(err)
 	}

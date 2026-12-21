@@ -16,6 +16,9 @@ content/
 
 Look at the cards already in [content](content) and do the same.
 
+VMS and OpenVMS cards go in [vms](vms), never in `content`. They show in the
+VMS / OpenVMS Corner of the site. The rules are the same.
+
 ## Link files
 
 The easy way: drag the link from your web browser's address bar into the

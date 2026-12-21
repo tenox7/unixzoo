@@ -58,6 +58,19 @@ Edit it with wfm, Finder, Explorer or any file manager.
 - One screenshot per card. If there are more, the first one is used.
 - Anything else is ignored with a warning. With `-strict` it is an error.
 
+### VMS corner
+
+VMS is not Unix. Its cards are in the [vms](vms) folder, not in `content`.
+The site shows them at http://www.unixzoo.com/vms/.
+
+- `vms` works like `content`: one folder = one card, `header.html`,
+  `footer.html`.
+- The two are built apart: own pages, pictures and search. A card of one never
+  shows in the other. Tests in [sections_test.go](sections_test.go) check it.
+- The top of each page links to the other.
+- The build stops if `vms` has no cards.
+- To add another corner, add it in `sections` in [main.go](main.go).
+
 ## Publish
 
 GitHub Actions publishes on every push to master, eg: a merged pull request.

@@ -49,19 +49,27 @@ type tile struct {
 	W, H             int    // small thumbnail size
 }
 
-// view is a page the way index.tmpl shows it
-type view struct {
-	Name, Query    string // of a search page, empty on the main page
+// frame is what every page of a section has around its cards
+type frame struct {
+	Site           string // name of the section, eg: UNIX ZOO
+	Root           string // from the section's folder up to the top of the site, eg: ../
+	Nav            []link // to the other sections
 	Header, Footer template.HTML
-	Rows           [][]tile
-	Width          int // of a card, in percent
-	Script         template.HTML
-	Words          []wordGroup
 }
 
-// build renders the pages and the screenshots, the site is a map of
-// file names to their contents
-func build(cards []card, header, footer template.HTML, cols, size int) (map[string][]byte, error) {
+// view is a page the way index.tmpl shows it
+type view struct {
+	frame
+	Name, Query string // of a search page, empty on the main page
+	Rows        [][]tile
+	Width       int // of a card, in percent
+	Script      template.HTML
+	Words       []wordGroup
+}
+
+// build renders the pages and the screenshots of one section, a map of file
+// names in the section's folder to their contents
+func build(cards []card, f frame, cols, size int) (map[string][]byte, error) {
 	site := map[string][]byte{}
 	used := map[string]bool{}
 	var tiles []tile
@@ -74,11 +82,9 @@ func build(cards []card, header, footer template.HTML, cols, size int) (map[stri
 		}
 		tiles = append(tiles, t)
 	}
-	site["404.html"] = notFound
-	site["favicon.ico"] = favicon
 
 	render := func(file string, v view) error {
-		v.Header, v.Footer, v.Width = header, footer, 100/cols
+		v.frame, v.Width = f, 100/cols
 		var b bytes.Buffer
 		err := page.Execute(&b, v)
 		site[file] = ascii(b.Bytes())

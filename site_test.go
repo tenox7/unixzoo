@@ -76,11 +76,12 @@ func TestBuild(t *testing.T) {
 		{Title: "Coherent 3.0", Links: []link{{"PCem", "http://example.com/a b?x=1&y=2"}}},
 		{Title: "Ünix™"},
 	}
-	site, err := build(cards, "<p>top", "<p>bottom", 2, 160)
+	top := frame{Site: "UNIX ZOO", Header: "<p>top", Footer: "<p>bottom"}
+	site, err := build(cards, top, 2, 160)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := slices.Sorted(maps.Keys(site)), []string{"3b1.html", "404.html", "7300.html", "at-t.html", "coherent.html", "favicon.ico", "freebee.html", "img/at-t-3b1-7300-unix.png", "img/at-t-3b1-7300-unix_m.jpg", "img/at-t-3b1-7300-unix_t.jpg", "index.html", "nix.html", "pcem.html", "search.html", "unix.html"}; !slices.Equal(got, want) {
+	if got, want := slices.Sorted(maps.Keys(site)), []string{"3b1.html", "7300.html", "at-t.html", "coherent.html", "freebee.html", "img/at-t-3b1-7300-unix.png", "img/at-t-3b1-7300-unix_m.jpg", "img/at-t-3b1-7300-unix_t.jpg", "index.html", "nix.html", "pcem.html", "search.html", "unix.html"}; !slices.Equal(got, want) {
 		t.Errorf("site files %q, want %q", got, want)
 	}
 	h := string(site["index.html"])
@@ -95,6 +96,8 @@ func TestBuild(t *testing.T) {
 		"<b>&#220;nix&#8482;</b>",
 		`<td class="card" width="50%" bgcolor="#FFFFFF">`,
 		`@supports (display: contents) and (aspect-ratio: 1)`,
+		"<title>UNIX ZOO</title>",
+		"<h1>UNIX ZOO</h1>",
 	} {
 		if !strings.Contains(h, s) {
 			t.Errorf("index.html is missing %q", s)
@@ -108,10 +111,10 @@ func TestBuild(t *testing.T) {
 			t.Fatalf("non-ascii %q at %v", r, i)
 		}
 	}
-	if bare, _ := build(cards, "", "", 2, 160); strings.Contains(string(bare["index.html"]), `class="bottom"`) {
+	if bare, _ := build(cards, frame{Site: "UNIX ZOO"}, 2, 160); strings.Contains(string(bare["index.html"]), `class="bottom"`) {
 		t.Error("no footer.html must leave no bottom section")
 	}
-	again, _ := build(cards, "<p>top", "<p>bottom", 2, 160)
+	again, _ := build(cards, top, 2, 160)
 	for k, v := range site {
 		if !bytes.Equal(v, again[k]) {
 			t.Errorf("%v differs between runs", k)
