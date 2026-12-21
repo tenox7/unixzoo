@@ -67,7 +67,8 @@ The site shows them at http://www.unixzoo.com/vms/.
   `footer.html`.
 - The two are built apart: own pages, pictures and search. A card of one never
   shows in the other. Tests in [sections_test.go](sections_test.go) check it.
-- The top of each page links to the other.
+- Each `header.html` links to the other. The build stops on a link to a page
+  the site does not have.
 - The build stops if `vms` has no cards.
 - To add another corner, add it in `sections` in [main.go](main.go).
 

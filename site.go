@@ -5,14 +5,18 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"html"
 	"html/template"
 	"image"
 	_ "image/gif"
 	"image/jpeg"
 	_ "image/png"
 	"log"
+	"net/url"
 	"os"
+	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -53,7 +57,6 @@ type tile struct {
 type frame struct {
 	Site           string // name of the section, eg: UNIX ZOO
 	Root           string // from the section's folder up to the top of the site, eg: ../
-	Nav            []link // to the other sections
 	Header, Footer template.HTML
 }
 
@@ -212,4 +215,40 @@ func ascii(b []byte) []byte {
 		fmt.Fprintf(&o, "&#%d;", r)
 	}
 	return o.Bytes()
+}
+
+// pageLink finds the links and pictures on a page, script makes its own
+var (
+	pageLink = regexp.MustCompile(`(?:href|src)="([^"]*)"`)
+	script   = regexp.MustCompile(`(?is)<script.*?</script>`)
+)
+
+// checkLinks fails a link from a page of the site to a file the site does not
+// have, eg: a header.html link to a section that moved
+func checkLinks(site map[string][]byte) error {
+	var errs []error
+	for n, b := range site {
+		if path.Ext(n) != ".html" {
+			continue
+		}
+		for _, m := range pageLink.FindAllSubmatch(script.ReplaceAll(b, nil), -1) {
+			u, err := url.Parse(html.UnescapeString(string(m[1])))
+			if err != nil || u.Scheme != "" || u.Host != "" || u.Path == "" {
+				continue // not a file of the site
+			}
+			p := path.Join(path.Dir(n), u.Path)
+			if strings.HasPrefix(u.Path, "/") {
+				p = path.Clean(u.Path)
+			}
+			if strings.HasSuffix(u.Path, "/") {
+				p = path.Join(p, "index.html")
+			}
+			p = strings.TrimPrefix(p, "/")
+			if _, ok := site[p]; !ok {
+				errs = append(errs, fmt.Errorf("%v links to %s, the site has no %v", n, m[1], p))
+			}
+		}
+	}
+	slices.SortFunc(errs, func(a, b error) int { return strings.Compare(a.Error(), b.Error()) })
+	return errors.Join(errs...)
 }

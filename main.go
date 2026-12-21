@@ -5,7 +5,6 @@ package main
 import (
 	"flag"
 	"fmt"
-	"html/template"
 	"log"
 	"path/filepath"
 	"strings"
@@ -27,7 +26,6 @@ var (
 // pages, so a card of one never shows up in another.
 type section struct {
 	Name string // at the top of its pages
-	Link string // text of the link to it on the pages of the other sections
 	Dir  string // content folder: one subfolder per card, header.html, footer.html
 	Out  string // folder of the site, empty for the top, else ending in /
 }
@@ -35,8 +33,8 @@ type section struct {
 // sections lists the galleries, the first is the main page of the site
 func sections() []section {
 	return []section{
-		{Name: "UNIX ZOO", Link: "Back to UNIX ZOO", Dir: *contentDir},
-		{Name: "VMS / OpenVMS Corner", Link: "VMS / OpenVMS Corner", Dir: *vmsDir, Out: "vms/"},
+		{Name: "UNIX ZOO", Dir: *contentDir},
+		{Name: "VMS / OpenVMS Corner", Dir: *vmsDir, Out: "vms/"},
 	}
 }
 
@@ -45,7 +43,7 @@ func generate() (map[string][]byte, error) {
 	all := sections()
 	site := map[string][]byte{"404.html": notFound, "favicon.ico": favicon}
 	for _, s := range all {
-		files, err := buildSection(s, all)
+		files, err := buildSection(s)
 		if err != nil {
 			return nil, err
 		}
@@ -63,12 +61,12 @@ func generate() (map[string][]byte, error) {
 			return nil, fmt.Errorf("a card or link makes %v.html, it would hide %v at %v", d, s.Name, s.Out)
 		}
 	}
-	return site, nil
+	// eg: the links between the sections in header.html
+	return site, checkLinks(site)
 }
 
-// buildSection reads the content folder of a section and builds its pages,
-// with links to the other sections
-func buildSection(s section, all []section) (map[string][]byte, error) {
+// buildSection reads the content folder of a section and builds its pages
+func buildSection(s section) (map[string][]byte, error) {
 	cards, err := readContent(s.Dir)
 	if err != nil {
 		return nil, err
@@ -78,11 +76,6 @@ func buildSection(s section, all []section) (map[string][]byte, error) {
 		return nil, fmt.Errorf("no cards in %v, refusing to build an empty site", s.Dir)
 	}
 	f := frame{Site: s.Name, Root: strings.Repeat("../", strings.Count(s.Out, "/"))}
-	for _, o := range all {
-		if o.Out != s.Out {
-			f.Nav = append(f.Nav, link{Name: o.Link, URL: template.URL(f.Root + o.Out + "index.html")})
-		}
-	}
 	if f.Header, err = fragment(filepath.Join(s.Dir, "header.html")); err != nil {
 		return nil, err
 	}

@@ -30,8 +30,8 @@ func TestSections(t *testing.T) {
 		if a.Out != "" && (path.Clean(a.Out)+"/" != a.Out || path.IsAbs(a.Out) || strings.HasPrefix(a.Out, "..")) {
 			t.Errorf("%v: folder %q must be a plain folder name ending in /", a.Name, a.Out)
 		}
-		if a.Name == "" || a.Link == "" || a.Dir == "" {
-			t.Errorf("section %+v needs a name, a link text and a content folder", a)
+		if a.Name == "" || a.Dir == "" {
+			t.Errorf("section %+v needs a name and a content folder", a)
 		}
 		for _, b := range all[i+1:] {
 			if a.Out == b.Out || a.Name == b.Name {
@@ -50,10 +50,10 @@ func TestGenerate(t *testing.T) {
 	url := []byte("[InternetShortcut]\r\nURL=http://example.com/\r\n")
 	mkFile(t, filepath.Join(unix, "DEC Ultrix 4.5 VAX", "SIMH.url"), url)
 	mkPng(t, filepath.Join(unix, "DEC Ultrix 4.5 VAX", "screenshot.png"), 64, 48)
-	mkFile(t, filepath.Join(unix, "header.html"), []byte("<p>unix top"))
+	mkFile(t, filepath.Join(unix, "header.html"), []byte(`<p>unix top<br>Also featuring <a href="vms/index.html">VMS / OpenVMS Corner</a> !`))
 	mkFile(t, filepath.Join(vms, "DEC VAX∕VMS 5.5-2", "SIMH.url"), url)
 	mkPng(t, filepath.Join(vms, "DEC VAX∕VMS 5.5-2", "screenshot.png"), 64, 48)
-	mkFile(t, filepath.Join(vms, "header.html"), []byte("<p>vms top"))
+	mkFile(t, filepath.Join(vms, "header.html"), []byte(`<p>vms top<br>Back to <a href="../index.html">UNIX ZOO</a>`))
 
 	site, err := generate()
 	if err != nil {
@@ -92,9 +92,9 @@ func TestGenerate(t *testing.T) {
 		}
 	}
 	for f, want := range map[string][]string{
-		"index.html":     {"<title>UNIX ZOO</title>", "<h1>UNIX ZOO</h1>", `href="favicon.ico"`, `<p class="nav"><a href="vms/index.html"><b>VMS / OpenVMS Corner</b></a></p>`},
+		"index.html":     {"<title>UNIX ZOO</title>", "<h1>UNIX ZOO</h1>", `href="favicon.ico"`, `Also featuring <a href="vms/index.html">VMS / OpenVMS Corner</a> !`},
 		"vax.html":       {`<a href="index.html">UNIX ZOO</a>: VAX</h1>`, `href="vms/index.html"`},
-		"vms/index.html": {"<title>VMS / OpenVMS Corner</title>", "<h1>VMS / OpenVMS Corner</h1>", `href="../favicon.ico"`, `<p class="nav"><a href="../index.html"><b>Back to UNIX ZOO</b></a></p>`, `src="img/dec-vax-vms-5-5-2_t.jpg"`},
+		"vms/index.html": {"<title>VMS / OpenVMS Corner</title>", "<h1>VMS / OpenVMS Corner</h1>", `href="../favicon.ico"`, `Back to <a href="../index.html">UNIX ZOO</a>`, `src="img/dec-vax-vms-5-5-2_t.jpg"`},
 		"vms/simh.html":  {`<a href="index.html">VMS / OpenVMS Corner</a>: SIMH</h1>`, `href="../index.html"`, `<form action="search.html"`},
 	} {
 		for _, s := range want {
@@ -123,6 +123,11 @@ func TestGenerateFails(t *testing.T) {
 			mkFile(t, filepath.Join(vms, "DEC VAX∕VMS 5.5-2", "SIMH.url"), url)
 			return unix, vms
 		}},
+		{"header link to no page", "vmz/index.html", func(unix, vms string) (string, string) {
+			mkFile(t, filepath.Join(unix, "header.html"), []byte(`<a href="vmz/index.html">VMS</a>`))
+			mkFile(t, filepath.Join(vms, "DEC VAX∕VMS 5.5-2", "SIMH.url"), url)
+			return unix, vms
+		}},
 	}
 	for _, c := range cases {
 		unix, vms := t.TempDir(), t.TempDir()
@@ -131,6 +136,29 @@ func TestGenerateFails(t *testing.T) {
 		setDirs(t, u, v)
 		if _, err := generate(); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%v: got %v, want an error with %q", c.name, err, c.want)
+		}
+	}
+}
+
+func TestCheckLinks(t *testing.T) {
+	site := map[string][]byte{
+		"index.html":        []byte(`<a href="vms/">x</a> <a href="search.html?q=a&amp;b=c">s</a> <a href="./">top</a>`),
+		"search.html":       nil,
+		"vms/index.html":    []byte(`<a href="../index.html">a</a> <a href="/">b</a> <a href="/vms/">c</a> <a href="https://example.com/x">d</a> <a href="#top">e</a> <a href="mailto:x@example.com">f</a> <img src="img/a_t.jpg">`),
+		"vms/img/a_t.jpg":   []byte(`href="nope.html"`), // not a page, not looked at
+		"vms/search.html":   []byte(`<a href="index.html">x</a>`),
+		"img/unix_t.jpg":    nil,
+		"vms/img/vms_t.jpg": nil,
+	}
+	site["search.html"] = []byte(`<img src="img/unix_t.jpg">`)
+	if err := checkLinks(site); err != nil {
+		t.Errorf("good links: %v", err)
+	}
+	site["vms/search.html"] = []byte(`<a href="../../index.html">a</a> <img src="img/unix_t.jpg"> <a href="search2.html">c</a>`)
+	err := checkLinks(site)
+	for _, want := range []string{"../../index.html", "vms/img/unix_t.jpg", "vms/search2.html"} {
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("bad link %v: got %v", want, err)
 		}
 	}
 }

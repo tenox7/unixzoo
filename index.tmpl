@@ -30,9 +30,6 @@ a:link, a:visited { color: #1a56db; }
 .top form { margin: 0; line-height: 2; }
 @media (max-width: 640px) { .top td { display: block; text-align: left; } .top form { margin-top: 12px; } }
 .top input { padding: 6px 12px; border: 1px solid #4a4d52; border-radius: 8px; background: #26282b; color: #fff; font: inherit; }
-.top .nav { margin-top: 10px; }
-.top .nav a:link, .top .nav a:visited { display: inline-block; padding: 3px 12px; border: 1px solid #ff7a1a; border-radius: 999px; color: #ff7a1a; }
-.top .nav a:hover { background: #ff7a1a; color: #18191b; text-decoration: none; }
 .top input[type=submit] { background: #ff7a1a; border-color: #ff7a1a; color: #18191b; cursor: pointer; }
 td.pad { display: none; }
 table.gallery, table.gallery tbody { display: block; }
@@ -67,9 +64,6 @@ td.card li a:hover { background: #1a56db; color: #fff; text-decoration: none; }
 <input type="text" name="q" size="20" value="{{.Query}}"> <input type="submit" value="Search"><br>
 or <a href="search.html">pick a word</a>
 </form>
-{{- range .Nav}}
-<p class="nav"><a href="{{.URL}}"><b>{{.Name}}</b></a></p>
-{{- end}}
 </td>
 </tr>
 </table>
