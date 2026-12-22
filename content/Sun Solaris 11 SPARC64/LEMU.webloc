@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>URL</key>
-	<string>http://osarchive.ftp.sh/os/sunos/Virtual/qemu/sparc64/sol11-ldom-lemu.tar.lz</string>
+	<string>http://osarchive.dmtr.ru/os/sunos/Virtual/qemu/sparc64/sol11-ldom-lemu.tar.lz</string>
 </dict>
 </plist>
