@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>URL</key>
-	<string>https://files.42718.net/mirror/tenox/os/qnx/Virtual/qnx425x86-lemu.tar.lz</string>
+	<string>http://osarchive.dmtr.ru/os/qnx/Virtual/qnx425x86-lemu.tar.lz</string>
 </dict>
 </plist>
