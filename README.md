@@ -30,6 +30,16 @@ There is no server to search with. All answers are built with the site.
 - With JavaScript it also shows the cards for what you typed, eg:
   `solaris sparc64`.
 
+### RSS feed
+
+[feed.xml](http://www.unixzoo.com/feed.xml) has the 30 newest kits, Unix and VMS.
+The build makes it from the git history. You do not edit it.
+
+- A new link file is a new item, also on an old card.
+- A new name for a card or a link is not a new item.
+- Links with the word Wiki, Blog, GitHub, GH or Site in the name are not in it.
+- The build needs the full git history. It stops on a shallow clone.
+
 ## Content folder
 
 ```

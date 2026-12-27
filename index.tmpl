@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.Site}}{{with .Name}}: {{.}}{{end}}</title>
 <link rel="shortcut icon" href="{{.Root}}favicon.ico" type="image/x-icon">
+<link rel="alternate" href="{{.Root}}feed.xml" type="application/rss+xml" title="UNIX ZOO: new virtual machines">
 <style type="text/css"><!--
 body, th, td { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 12px; }
 h1 { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 24px; color: #FF6000; }
@@ -63,7 +64,7 @@ td.card li a:hover { background: #1a56db; color: #fff; text-decoration: none; }
 <td align="right" nowrap>
 <form action="search.html" method="get">
 <input type="text" name="q" size="20" value="{{.Query}}"> <input type="submit" value="Search"><br>
-or <a href="search.html">pick a word</a>
+or <a href="search.html">pick a word</a> | <a href="{{.Root}}feed.xml">RSS</a>
 </form>
 </td>
 </tr>
@@ -78,7 +79,7 @@ or <a href="search.html">pick a word</a>
 <tr valign="top">
 {{- range .}}
 {{- if .Title}}
-<td class="card" width="{{$.Width}}%" bgcolor="#FFFFFF">
+<td class="card" width="{{$.Width}}%" bgcolor="#FFFFFF"><a name="{{.ID}}"></a>
 {{- if .Thumb}}
 <a class="shot" href="{{.Full}}" style="--big: url({{.Big}})"><img src="{{.Thumb}}" width="{{.W}}" height="{{.H}}" alt="{{.Title}}" border="0"></a>
 {{- else}}

@@ -42,11 +42,13 @@ func sections() []section {
 func generate() (map[string][]byte, error) {
 	all := sections()
 	site := map[string][]byte{"404.html": notFound, "favicon.ico": favicon}
+	var kits []newKit
 	for _, s := range all {
-		files, err := buildSection(s)
+		files, k, err := buildSection(s)
 		if err != nil {
 			return nil, err
 		}
+		kits = append(kits, k...)
 		for n, b := range files {
 			p := s.Out + n
 			if _, ok := site[p]; ok {
@@ -54,6 +56,10 @@ func generate() (map[string][]byte, error) {
 			}
 			site[p] = b
 		}
+	}
+	var err error
+	if site["feed.xml"], err = feed(kits); err != nil {
+		return nil, err
 	}
 	// GitHub Pages can answer /vms with vms.html, a search page of the top
 	for _, s := range all {
@@ -65,24 +71,30 @@ func generate() (map[string][]byte, error) {
 	return site, checkLinks(site)
 }
 
-// buildSection reads the content folder of a section and builds its pages
-func buildSection(s section) (map[string][]byte, error) {
+// buildSection reads the content folder of a section and builds its pages, it
+// also returns the kits for the feed
+func buildSection(s section) (map[string][]byte, []newKit, error) {
 	cards, err := readContent(s.Dir)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// an unmounted share or a wrong path would otherwise wipe the live site
 	if len(cards) == 0 {
-		return nil, fmt.Errorf("no cards in %v, refusing to build an empty site", s.Dir)
+		return nil, nil, fmt.Errorf("no cards in %v, refusing to build an empty site", s.Dir)
 	}
 	f := frame{Site: s.Name, Root: strings.Repeat("../", strings.Count(s.Out, "/"))}
 	if f.Header, err = fragment(filepath.Join(s.Dir, "header.html")); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if f.Footer, err = fragment(filepath.Join(s.Dir, "footer.html")); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return build(cards, f, *numCols, *thumbSize)
+	site, tiles, err := build(cards, f, *numCols, *thumbSize)
+	if err != nil {
+		return nil, nil, err
+	}
+	kits, err := newKits(s, tiles)
+	return site, kits, err
 }
 
 func main() {

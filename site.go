@@ -47,7 +47,7 @@ const bigThumb = 400
 
 // tile is a card the way the page shows it
 type tile struct {
-	Title            string
+	ID, Title        string // ID is the anchor of the card on a page
 	Links            []link
 	Full, Thumb, Big string // screenshot urls, empty if none
 	W, H             int    // small thumbnail size
@@ -71,15 +71,16 @@ type view struct {
 }
 
 // build renders the pages and the screenshots of one section, a map of file
-// names in the section's folder to their contents
-func build(cards []card, f frame, cols, size int) (map[string][]byte, error) {
+// names in the section's folder to their contents, it also returns the cards
+// the way the pages show them
+func build(cards []card, f frame, cols, size int) (map[string][]byte, []tile, error) {
 	site := map[string][]byte{}
 	used := map[string]bool{}
 	var tiles []tile
 	for _, c := range cards {
-		t := tile{Title: c.Title, Links: c.Links}
+		t := tile{ID: slug(c.Title, used), Title: c.Title, Links: c.Links}
 		if c.Shot != "" {
-			if err := addShot(site, &t, c.Shot, slug(c.Title, used), size); err != nil {
+			if err := addShot(site, &t, c.Shot, t.ID, size); err != nil {
 				log.Printf("ignoring %v: %v", c.Shot, err)
 			}
 		}
@@ -102,7 +103,7 @@ func build(cards []card, f frame, cols, size int) (map[string][]byte, error) {
 			err = errors.Join(err, render(w.Page, view{Name: w.Name, Query: w.Name, Rows: rows(w.Tiles, cols)}))
 		}
 	}
-	return site, err
+	return site, tiles, err
 }
 
 // rows splits cards into table rows, the last one is filled up with empty

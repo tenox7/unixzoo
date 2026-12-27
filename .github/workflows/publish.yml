@@ -24,6 +24,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # feed.xml comes from the full git history
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod

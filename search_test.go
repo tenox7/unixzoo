@@ -77,7 +77,7 @@ func TestSearchScript(t *testing.T) {
 func TestSearchPages(t *testing.T) {
 	shot := filepath.Join(t.TempDir(), "shot.png")
 	mkPng(t, shot, 640, 480)
-	site, err := build([]card{
+	site, _, err := build([]card{
 		{Title: "Dell Unix 2.2", Shot: shot, Links: []link{{"86Box", "http://example.com/dell"}}},
 		{Title: "Sun Solaris 7", Links: []link{{"LEMU", "http://example.com/sol7"}}},
 	}, frame{Site: "UNIX ZOO"}, 5, 160)

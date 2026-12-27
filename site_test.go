@@ -77,7 +77,7 @@ func TestBuild(t *testing.T) {
 		{Title: "Ünix™"},
 	}
 	top := frame{Site: "UNIX ZOO", Header: "<p>top", Footer: "<p>bottom"}
-	site, err := build(cards, top, 2, 160)
+	site, _, err := build(cards, top, 2, 160)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,10 +111,10 @@ func TestBuild(t *testing.T) {
 			t.Fatalf("non-ascii %q at %v", r, i)
 		}
 	}
-	if bare, _ := build(cards, frame{Site: "UNIX ZOO"}, 2, 160); strings.Contains(string(bare["index.html"]), `class="bottom"`) {
+	if bare, _, _ := build(cards, frame{Site: "UNIX ZOO"}, 2, 160); strings.Contains(string(bare["index.html"]), `class="bottom"`) {
 		t.Error("no footer.html must leave no bottom section")
 	}
-	again, _ := build(cards, top, 2, 160)
+	again, _, _ := build(cards, top, 2, 160)
 	for k, v := range site {
 		if !bytes.Equal(v, again[k]) {
 			t.Errorf("%v differs between runs", k)

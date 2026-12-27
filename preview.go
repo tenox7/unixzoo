@@ -18,6 +18,7 @@ var mimeTypes = map[string]string{
 	".png":  "image/png",
 	".gif":  "image/gif",
 	".ico":  "image/x-icon",
+	".xml":  "text/xml; charset=utf-8",
 }
 
 // previewHandler serves the site from memory, every load of a main page
