@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
 	<key>URL</key>
-	<string>http://osarchive.dmtr.ru/os/unios/virt/luna68k-unios140-mame.tar.lz</string>
+	<string>http://osarchive.dmtr.ru/os/openbsd/virt/luna88k-openbsd80-lemu.tar.lz</string>
 </dict>
 </plist>
